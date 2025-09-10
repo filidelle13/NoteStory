@@ -1,0 +1,961 @@
+
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NoteStory — Il mondo del pianoforte</title>
+  <meta name="description" content="NoteStory: storia completa del pianoforte, struttura, fisica del suono, tipi, accordatura, pianisti, brani celebri e un piano virtuale interattivo.">
+  <meta name="theme-color" content="#0a0a0b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🎹%3C/text%3E%3C/svg%3E">
+  <style>
+    :root{
+      --bg:#0a0a0b;
+      --panel:#111217;
+      --panel-2:#151724;
+      --txt:#e9e9f1;
+      --muted:#b6b8c9;
+      --brand:#8a7bff;
+      --brand-2:#59d1ff;
+      --accent:#ffb86b;
+      --ok:#62d392;
+      --danger:#ff6b88;
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+      --glass: rgba(255,255,255,.06);
+      --glass-bd: rgba(255,255,255,.09);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--txt);
+      background:
+        radial-gradient(1200px 600px at 120% -10%, rgba(89,209,255,.07), transparent 60%),
+        radial-gradient(900px 500px at -10% 20%, rgba(138,123,255,.08), transparent 60%),
+        linear-gradient(#0a0a0b, #0a0a0b);
+      background-attachment: fixed;
+      line-height:1.6;
+    }
+    a{color:var(--brand-2);text-decoration:none}
+    a:hover{opacity:.9;text-decoration:underline}
+    .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+    header{
+      position:sticky;top:0;z-index:50;
+      backdrop-filter: blur(10px);
+      background: linear-gradient(to bottom, rgba(10,10,11,.85), rgba(10,10,11,.4));
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .nav{
+      display:flex;align-items:center;justify-content:space-between;
+      height:64px;
+    }
+    .brand{
+      display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.2px
+    }
+    .logo{
+      width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+      background: conic-gradient(from 220deg at 50% 50%, var(--brand), var(--brand-2), var(--accent), var(--brand));
+      box-shadow: var(--shadow); color:#0b0b10; font-size:20px; font-weight:900;
+    }
+    .nav a{font-weight:600;color:var(--txt);opacity:.9;margin:0 8px}
+    .cta{
+      background:linear-gradient(135deg, var(--brand), var(--brand-2));
+      color:#0b0b10;border:none;border-radius:999px;padding:10px 16px;font-weight:800;box-shadow:var(--shadow);cursor:pointer
+    }
+    .cta:hover{transform:translateY(-1px)}
+    .hero{
+      padding:64px 0 30px;
+      display:grid;grid-template-columns: 1.1fr .9fr;gap:28px;align-items:center;
+    }
+    @media (max-width: 980px){ .hero{grid-template-columns:1fr;padding-top:30px} }
+    .badge{
+      display:inline-flex;align-items:center;gap:10px;
+      padding:8px 12px;border-radius:999px;background: var(--glass);
+      border:1px solid var(--glass-bd);font-size:12px;color:var(--muted)
+    }
+    .badge .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+    h1{font-size:clamp(36px, 4.8vw, 64px);line-height:1.05;margin:14px 0 12px}
+    .lead{font-size:18px;color:var(--muted);max-width:62ch}
+    .panel{
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease;
+    }
+    .panel:hover{ transform: translateY(-4px); box-shadow: 0 14px 44px rgba(0,0,0,.55); border-color: rgba(255,255,255,.16); }
+    .piano-card{padding:18px}
+    .keys{
+      display:grid;grid-template-columns: repeat(14, 1fr);
+      gap:2px;background:#0a0a0b;border-radius:12px;padding:10px;border:1px solid rgba(255,255,255,.05);
+      position:relative;
+      overflow:hidden;
+    }
+    .keys::after{
+      content:"";position:absolute;inset:-40% -40% auto auto;width:60%;height:140%;
+      background: radial-gradient(closest-side, rgba(138,123,255,.12), transparent 60%);
+      transform: rotate(18deg);
+      pointer-events:none;
+    }
+    .white{
+      background: linear-gradient(#f7f7fb, #d9d9ea);
+      height:160px;border-radius:8px;position:relative;
+      box-shadow: inset 0 -6px 10px rgba(0,0,0,.08), 0 2px 2px rgba(0,0,0,.2);
+      transition: transform .02s ease, box-shadow .2s ease, filter .2s ease;
+    }
+    .white.play{transform: translateY(1px); box-shadow: 0 0 0 2px rgba(138,123,255,.35) inset, 0 2px 2px rgba(0,0,0,.2); filter: saturate(1.2);}
+    .label{
+      position:absolute;bottom:6px;left:50%;transform:translateX(-50%);
+      font-size:11px;color:#333;background:#fff;border-radius:6px;padding:2px 6px
+    }
+    .black{
+      position:absolute;right:-10px;top:0;left:auto;
+      width:20px;height:100px;border-radius:6px;
+      background: linear-gradient(#11121a, #1b1c2a);
+      box-shadow: inset 0 -8px 12px rgba(255,255,255,.04), 0 3px 5px rgba(0,0,0,.5);
+      z-index:2;border:1px solid rgba(255,255,255,.06);
+      transition: transform .02s ease, filter .2s ease, box-shadow .2s ease;
+    }
+    .black.play{ transform: translateY(1px); box-shadow: 0 0 0 2px rgba(89,209,255,.35) inset, 0 3px 5px rgba(0,0,0,.5); filter: brightness(1.1); }
+    .kbd{
+      display:inline-grid;grid-auto-flow:column;gap:8px;align-items:center;margin-top:8px
+    }
+    .kbd kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.15);
+      background:#0f0f15;color:var(--muted)
+    }
+    .section{padding:60px 0}
+    h2{font-size:clamp(24px, 3.2vw, 38px);margin:0 0 10px}
+    .grid{display:grid;gap:18px}
+    .grid.col-2{grid-template-columns:1fr 1fr}
+    .grid.col-3{grid-template-columns:repeat(3, 1fr)}
+    .grid.col-4{grid-template-columns:repeat(4, 1fr)}
+    @media (max-width: 1020px){ .grid.col-4{grid-template-columns:repeat(2,1fr)} }
+    @media (max-width: 900px){
+      .grid.col-2, .grid.col-3{grid-template-columns:1fr}
+    }
+    .card{padding:18px}
+    .card h3{margin:0 0 8px;font-size:20px}
+    .meta{color:var(--muted);font-size:14px}
+    .timeline{position:relative;padding-left:24px}
+    .timeline::before{content:"";position:absolute;left:9px;top:6px;bottom:6px;width:2px;background:linear-gradient(var(--brand), transparent)}
+    .event{position:relative;margin:14px 0;padding-left:6px}
+    .event::before{
+      content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;
+      background:linear-gradient(var(--brand-2), var(--brand));box-shadow:0 0 0 4px rgba(138,123,255,.15)
+    }
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);font-size:12px;color:var(--muted)}
+    .footer{
+      padding:28px 0;color:var(--muted);font-size:13px;border-top:1px solid rgba(255,255,255,.08)
+    }
+    .note{font-size:14px;color:var(--muted)}
+    .callout{
+      border-left:4px solid var(--accent);padding:12px 14px;background:rgba(255,184,107,.06);
+      border-radius:12px;border:1px solid rgba(255,255,255,.08)
+    }
+    .split{
+      display:grid;grid-template-columns: 1.2fr .8fr;gap:18px;align-items:center;
+    }
+    @media(max-width:980px){ .split{grid-template-columns:1fr} }
+
+    /* Micro-animazioni extra */
+    .floaty{ animation: floaty 6s ease-in-out infinite; }
+    @keyframes floaty{
+      0%{ transform: translateY(0) }
+      50%{ transform: translateY(-6px) }
+      100%{ transform: translateY(0) }
+    }
+    .pulse{ animation: pulse 2.4s ease-in-out infinite; }
+    @keyframes pulse{
+      0%,100%{ box-shadow: 0 0 0 0 rgba(138,123,255,.0) }
+      50%{ box-shadow: 0 0 0 8px rgba(138,123,255,.08) }
+    }
+    .glow{ text-shadow: 0 0 18px rgba(138,123,255,.65) }
+
+    /* Tabelle */
+    table{width:100%;border-collapse:separate;border-spacing:0 8px}
+    th,td{padding:10px 12px;text-align:left}
+    th{color:#cfd1e6;font-weight:700}
+    tr{background: linear-gradient(180deg, var(--panel), var(--panel-2)); border:1px solid rgba(255,255,255,.08) }
+    tr td:first-child, tr th:first-child{border-top-left-radius:10px;border-bottom-left-radius:10px}
+    tr td:last-child, tr th:last-child{border-top-right-radius:10px;border-bottom-right-radius:10px}
+
+    /* Reveal on scroll */
+    .reveal{opacity:0;transform:translateY(14px);transition:opacity .6s ease, transform .6s ease}
+    .reveal.show{opacity:1;transform:none}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <div class="brand">
+        <div class="logo">♫</div>
+        <div>NoteStory</div>
+      </div>
+      <nav aria-label="Navigazione principale">
+        <a href="#storia">Storia</a>
+        <a href="#struttura">Struttura</a>
+        <a href="#fisica">Fisica</a>
+        <a href="#tipi">Tipi</a>
+        <a href="#accordatura">Accordatura</a>
+        <a href="#pianisti">Pianisti</a>
+        <a href="#brani">Brani</a>
+        <a href="#suona" class="glow">Suona</a>
+      </nav>
+      <button class="cta" onclick="document.querySelector('#suona').scrollIntoView({behavior:'smooth'})">Prova il piano</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- HERO -->
+    <section class="hero">
+      <div>
+        <span class="badge"><span class="dot"></span> Sito didattico • Musica</span>
+        <h1 class="glow">NoteStory: entra nel mondo del pianoforte</h1>
+        <p class="lead">Storia completa, struttura, fisica del suono, grandi interpreti e un piano virtuale per sperimentare armonie e melodie. Perfetto per una presentazione che lascia il segno.</p>
+        <div class="kbd">
+          <span class="pill pulse">Tip</span>
+          <span class="note">Puoi suonare con la tastiera del PC: A W S E D F T G Y H U J K</span>
+        </div>
+      </div>
+      <div class="panel piano-card reveal floaty" id="cover">
+        <div class="keys" aria-label="Tastiera virtuale, prima ottava e mezza">
+          <!-- 14 bianchi, con neri sovrapposti -->
+          <div class="white" data-note="C4"><span class="label">C</span><button class="black" data-note="C#4" aria-label="Do diesis"></button></div>
+          <div class="white" data-note="D4"><span class="label">D</span><button class="black" data-note="D#4" aria-label="Re diesis"></button></div>
+          <div class="white" data-note="E4"><span class="label">E</span></div>
+          <div class="white" data-note="F4"><span class="label">F</span><button class="black" data-note="F#4" aria-label="Fa diesis"></button></div>
+          <div class="white" data-note="G4"><span class="label">G</span><button class="black" data-note="G#4" aria-label="Sol diesis"></button></div>
+          <div class="white" data-note="A4"><span class="label">A</span><button class="black" data-note="A#4" aria-label="La diesis"></button></div>
+          <div class="white" data-note="B4"><span class="label">B</span></div>
+
+          <div class="white" data-note="C5"><span class="label">C</span><button class="black" data-note="C#5" aria-label="Do diesis"></button></div>
+          <div class="white" data-note="D5"><span class="label">D</span><button class="black" data-note="D#5" aria-label="Re diesis"></button></div>
+          <div class="white" data-note="E5"><span class="label">E</span></div>
+          <div class="white" data-note="F5"><span class="label">F</span><button class="black" data-note="F#5" aria-label="Fa diesis"></button></div>
+          <div class="white" data-note="G5"><span class="label">G</span><button class="black" data-note="G#5" aria-label="Sol diesis"></button></div>
+          <div class="white" data-note="A5"><span class="label">A</span><button class="black" data-note="A#5" aria-label="La diesis"></button></div>
+          <div class="white" data-note="B5"><span class="label">B</span></div>
+        </div>
+        <div class="kbd" aria-hidden="true" style="justify-content:space-between;margin-top:10px">
+          <span class="pill">A4 = 440 Hz</span>
+          <span class="pill">Clic o tasti PC per suonare</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- STORIA -->
+    <section id="storia" class="section reveal">
+      <h2>Storia in breve (e non solo)</h2>
+      <div class="grid col-2">
+        <div class="panel card">
+          <h3>Dalle corde pizzicate ai martelletti</h3>
+          <p>Il pianoforte nasce a Firenze tra fine Seicento e primi del Settecento grazie a Bartolomeo Cristofori. L’idea rivoluzionaria fu sostituire il pizzico del clavicembalo con il colpo di un martelletto rivestito in feltro: questo permette di controllare la dinamica con la pressione del dito, da piano a forte, e tutto ciò che sta in mezzo.</p>
+          <div class="timeline">
+            <div class="event"><strong>c. 1700</strong> — Cristofori costruisce i primi “gravicembali col piano e forte”.</div>
+            <div class="event"><strong>1711</strong> — La nuova meccanica viene descritta e diffusa in Europa.</div>
+            <div class="event"><strong>1821</strong> — Sébastien Érard brevetta il doppio scappamento, chiave per le ripetizioni rapide.</div>
+            <div class="event"><strong>1840–1860</strong> — Telaio in ghisa e corde incrociate consolidano potenza e stabilità.</div>
+            <div class="event"><strong>Fine ‘800–inizi ‘900</strong> — Si afferma lo standard a 88 tasti (A0–C8) e lo strumento diventa universale.</div>
+          </div>
+        </div>
+        <div class="panel card">
+          <h3>Antenati e innovazione</h3>
+          <p>Il pianoforte fonde caratteristiche di clavicembalo (brillantezza ma dinamica fissa) e clavicordo (dinamica controllabile ma volume basso). Con la meccanica a martelletti, la risposta al tocco e la gamma espressiva diventano centrali, aprendo la strada al repertorio classico, romantico e moderno.</p>
+          <div class="callout"><strong>Curiosità:</strong> i fortepiani storici avevano meno tasti, corde più leggere e un timbro più chiaro rispetto ai pianoforti moderni.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STRUTTURA -->
+    <section id="struttura" class="section reveal">
+      <h2>Struttura e funzionamento</h2>
+      <div class="grid col-3">
+        <div class="panel card">
+          <h3>Meccanica</h3>
+          <p>Premendo un tasto, una leva mette in moto il martelletto che colpisce una o più corde. Lo scappamento fa “indietreggiare” il martelletto per non soffocare la corda; lo smorzatore ferma la vibrazione quando rilasci il tasto.</p>
+          <p class="meta">Tasto → leva → scappamento → martelletto → corde → smorzatore</p>
+        </div>
+        <div class="panel card">
+          <h3>Corpo risonante</h3>
+          <p>Le vibrazioni passano al ponte e alla tavola armonica (di solito abete rosso), che amplifica il suono. Materiali, spessori e incollaggi influenzano timbro, proiezione e “sustain”.</p>
+          <p class="meta">La tavola è il “cuore” del suono.</p>
+        </div>
+        <div class="panel card">
+          <h3>Pedali</h3>
+          <p><strong>Risonanza (destro):</strong> solleva gli smorzatori e prolunga il suono. <strong>Una corda (sinistro):</strong> sposta l’azione e addolcisce il timbro. <strong>Sostenuto (centro nei gran coda):</strong> mantiene solo le note già premute.</p>
+          <p class="meta">Il mezzo pedale scolpisce colori e riverberi intermedi.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FISICA -->
+    <section id="fisica" class="section reveal">
+      <h2>Fisica del suono e costruzione</h2>
+      <div class="grid col-3">
+        <div class="panel card">
+          <h3>Corde e tensione</h3>
+          <p>Un pianoforte moderno ha circa 220–230 corde. La tensione complessiva può superare le 15–20 tonnellate: serve un telaio in ghisa per reggerla senza deformazioni.</p>
+          <p class="meta">Nelle note medie alte, tre corde all’unisono arricchiscono il timbro.</p>
+        </div>
+        <div class="panel card">
+          <h3>Scala e ponticelli</h3>
+          <p>La “scala” definisce diametro corde, lunghezze, punti d’appoggio. I ponticelli trasferiscono energia alla tavola; il duplex scaling aggiunge armonici e brillantezza negli acuti.</p>
+          <p class="meta">Progetto acustico = equilibrio tra volume, sustain e colore.</p>
+        </div>
+        <div class="panel card">
+          <h3>Accordatura e temperamento</h3>
+          <p>Si usa il temperamento equabile (12 semitoni uguali) con <strong>A4 = 440 Hz</strong> come riferimento. L’accordatore applica una “stiratura” sulle ottave per minimizzare battimenti e rendere l’intonazione più naturale.</p>
+          <p class="meta">Bassi leggermente sotto, acuti leggermente sopra: la famosa “stretch”.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TIPI -->
+    <section id="tipi" class="section reveal">
+      <h2>Tipi di pianoforte</h2>
+      <div class="grid col-2">
+        <div class="panel card">
+          <h3>Gran coda</h3>
+          <p>Meccanica orizzontale, cassa ampia, ripetizione rapidissima grazie al doppio scappamento. Perfetto per sale da concerto e studio di registrazione.</p>
+          <ul>
+            <li><strong>Pro:</strong> potenza, sustain, controllo timbrico</li>
+            <li><strong>Contro:</strong> costo elevato, grande ingombro, manutenzione esigente</li>
+          </ul>
+        </div>
+        <div class="panel card">
+          <h3>Verticale</h3>
+          <p>Compatto per case e scuole. Meccanica verticale più semplice, ma oggi molto raffinata. Ottimo rapporto qualità/spazio.</p>
+          <ul>
+            <li><strong>Pro:</strong> ingombro ridotto, prezzo accessibile</li>
+            <li><strong>Contro:</strong> proiezione e controllo inferiori al gran coda</li>
+          </ul>
+        </div>
+      </div>
+      <div class="panel card" style="margin-top:16px">
+        <h3>Consigli rapidi per la scelta</h3>
+        <table>
+          <thead><tr><th>Uso</th><th>Consiglio</th><th>Motivo</th></tr></thead>
+          <tbody>
+            <tr><td>Studio a casa</td><td>Verticale 110–125 cm</td><td>Equilibrio tra dinamica e spazio</td></tr>
+            <tr><td>Auditorium</td><td>Gran coda 2.2–2.8 m</td><td>Proiezione, sustain e controllo superiori</td></tr>
+            <tr><td>Appartamento</td><td>Verticale silenziabile</td><td>Possibilità di suonare in cuffia</td></tr>
+            <tr><td>Composizione/produzione</td><td>Acustico + digitale</td><td>Feeling reale e flessibilità sonora</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ACCORDATURA E MANUTENZIONE -->
+    <section id="accordatura" class="section reveal">
+      <h2>Accordatura e manutenzione</h2>
+      <div class="grid col-3">
+        <div class="panel card">
+          <h3>Accordatura</h3>
+          <p>Da effettuare 1–2 volte l’anno (più spesso in sale da concerto). Si regola la tensione delle corde agendo sui piroli, ascoltando i battimenti per costruire quinte, terze e ottave coerenti.</p>
+          <p class="meta">Ambiente stabile = accordatura più duratura.</p>
+        </div>
+        <div class="panel card">
+          <h3>Regolazione e intonazione</h3>
+          <p>La regolazione allinea i punti della meccanica (escursioni, altezze, scappamento). L’intonazione lavora sui feltri dei martelletti per scurire o brillare il timbro.</p>
+          <p class="meta">La mano dell’artigiano “firma” il carattere dello strumento.</p>
+        </div>
+        <div class="panel card">
+          <h3>Clima e cura</h3>
+          <p>Mantieni umidità 40–50% e temperatura costante; evita luce diretta e fonti di calore. Spolvera la tastiera a secco, chiudi il coperchio quando non usi lo strumento.</p>
+          <p class="meta">Gli sbalzi sono il nemico n.1 del legno e dell’accordatura.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PIANISTI -->
+    <section id="pianisti" class="section reveal">
+      <h2>Grandi pianisti e compositori</h2>
+      <div class="grid col-3">
+        <div class="panel card">
+          <h3>Ludwig van Beethoven</h3>
+          <p>Trasforma il pianoforte in un orizzonte sinfonico. Le sonate spingono lo strumento ai limiti espressivi.</p>
+          <span class="pill">Drammaticità • Architettura</span>
+        </div>
+        <div class="panel card">
+          <h3>Frédéric Chopin</h3>
+          <p>Poeta della tastiera: notturni, valzer, studi. Rubato, cantabilità e armonie raffinate.</p>
+          <span class="pill">Lirismo • Pedalità</span>
+        </div>
+        <div class="panel card">
+          <h3>Sergej Rachmaninov</h3>
+          <p>Virtuosismo monumentale e melodie ampie. Concerti e preludi dal respiro orchestrale.</p>
+          <span class="pill">Estensione • Potenza</span>
+        </div>
+      </div>
+      <div class="grid col-3" style="margin-top:12px">
+        <div class="panel card">
+          <h3>Claude Debussy</h3>
+          <p>Colore e suggestione: pedali, armonie modali e immagini sonore impressioniste.</p>
+          <span class="pill">Timbro • Suggestione</span>
+        </div>
+        <div class="panel card">
+          <h3>Martha Argerich</h3>
+          <p>Carisma e fuoco. Tecnica travolgente, fraseggio libero, energia magnetica.</p>
+          <span class="pill">Fuoco • Spontaneità</span>
+        </div>
+        <div class="panel card">
+          <h3>Glenn Gould</h3>
+          <p>Intelligenza analitica e chiarezza polifonica. Bach come non l’avevi mai sentito.</p>
+          <span class="pill">Precisione • Polifonia</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BRANI -->
+    <section id="brani" class="section reveal">
+      <h2>Brani celebri e generi</h2>
+      <div class="grid col-3">
+        <div class="panel card">
+          <h3>Classico</h3>
+          <ul>
+            <li><strong>Beethoven</strong> — Sonata “Al chiaro di luna”</li>
+            <li><strong>Chopin</strong> — Notturni, Ballate, Studi op. 10</li>
+            <li><strong>Liszt</strong> — Liebesträume, Rapsodie ungheresi</li>
+          </ul>
+        </div>
+        <div class="panel card">
+          <h3>Impressionismo/Novecento</h3>
+          <ul>
+            <li><strong>Debussy</strong> — Clair de lune, Preludi</li>
+            <li><strong>Ravel</strong> — Gaspard de la nuit</li>
+            <li><strong>Prokof’ev</strong> — Toccata, Sonate</li>
+          </ul>
+        </div>
+        <div class="panel card">
+          <h3>Jazz e oltre</h3>
+          <ul>
+            <li><strong>Bill Evans</strong> — Waltz for Debby</li>
+            <li><strong>Thelonious Monk</strong> — ‘Round Midnight</li>
+            <li><strong>Keith Jarrett</strong> — The Köln Concert</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- TEORIA LAMPO -->
+    <section class="section reveal">
+      <h2>Teoria lampo</h2>
+      <div class="grid col-2">
+        <div class="panel card">
+          <h3>Scala di Do maggiore</h3>
+          <p><strong>Note:</strong> C D E F G A B C — nessun diesis o bemolle. È la base perfetta per capire intervalli e triadi.</p>
+          <p><strong>Triadi principali:</strong> C (I), F (IV), G (V). Con queste tre costruisci gran parte della musica occidentale.</p>
+          <div class="callout"><strong>Progressione pop I–V–vi–IV:</strong> C → G → Am → F. Provala nel piano qui sotto.</div>
+        </div>
+        <div class="panel card">
+          <h3>Ritmo e metronomo</h3>
+          <p>Inizia lento e preciso. Aumenta il BPM quando l’esecuzione è pulita tre volte di fila. Se “inciampi”, scendi di 5–8 BPM e riparti.</p>
+          <p class="meta">La costanza batte la velocità.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUONA -->
+    <section id="suona" class="section reveal">
+      <h2>Suona il pianoforte</h2>
+      <p class="note">Clicca sui tasti o usa la tastiera del PC: <strong>A W S E D F T G Y H U J K</strong>. Usa i comandi per volume, riverbero, sustain e metronomo.</p>
+      <div class="grid col-2">
+        <div class="panel card">
+          <h3>Controlli</h3>
+          <div style="display:grid;gap:12px">
+            <label>Volume
+              <input id="vol" type="range" min="0" max="1" step="0.01" value="0.75" style="width:100%">
+            </label>
+            <label>Riverbero (ambiente)
+              <input id="rev" type="range" min="0" max="1" step="0.01" value="0.22" style="width:100%">
+            </label>
+            <label><input id="sustain" type="checkbox" checked> Pedale di risonanza (sustain)</label>
+            <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center">
+              <label>Metronomo (BPM)
+                <input id="bpm" type="range" min="40" max="200" step="1" value="96" style="width:100%">
+              </label>
+              <button id="toggleMetro" class="cta" style="padding:8px 12px">Start</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <button class="cta" data-chord="C">Accordo C</button>
+              <button class="cta" data-chord="G">Accordo G</button>
+              <button class="cta" data-chord="Am">Accordo Am</button>
+              <button class="cta" data-chord="F">Accordo F</button>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <button class="cta" id="playIVVIV">Riproduci I–V–vi–IV</button>
+              <button class="cta" id="arpeggia">Arpeggia C</button>
+            </div>
+            <div class="callout"><strong>Tip:</strong> tieni premuta la barra spaziatrice per sustain temporaneo.</div>
+          </div>
+        </div>
+        <div class="panel card">
+          <h3>Come suonare bello subito</h3>
+          <ul>
+            <li><strong>Voicing 1:</strong> suona C–G con la sinistra, E–G–C con la destra.</li>
+            <li><strong>Voicing 2:</strong> per Am usa A–E (sx) e C–E–A (dx).</li>
+            <li><strong>Pedale:</strong> cambia il pedale al cambio di accordo per evitare “impasti”.</li>
+          </ul>
+          <p class="meta">Poco, chiaro, cantabile. Il suono respira.</p>
+        </div>
+      </div>
+      <div class="panel card" style="margin-top:16px">
+        <div class="keys" id="keys2" aria-label="Tastiera virtuale estesa">
+          <div class="white" data-note="C4"><span class="label">C</span><button class="black" data-note="C#4"></button></div>
+          <div class="white" data-note="D4"><span class="label">D</span><button class="black" data-note="D#4"></button></div>
+          <div class="white" data-note="E4"><span class="label">E</span></div>
+          <div class="white" data-note="F4"><span class="label">F</span><button class="black" data-note="F#4"></button></div>
+          <div class="white" data-note="G4"><span class="label">G</span><button class="black" data-note="G#4"></button></div>
+          <div class="white" data-note="A4"><span class="label">A</span><button class="black" data-note="A#4"></button></div>
+          <div class="white" data-note="B4"><span class="label">B</span></div>
+
+          <div class="white" data-note="C5"><span class="label">C</span><button class="black" data-note="C#5"></button></div>
+          <div class="white" data-note="D5"><span class="label">D</span><button class="black" data-note="D#5"></button></div>
+          <div class="white" data-note="E5"><span class="label">E</span></div>
+          <div class="white" data-note="F5"><span class="label">F</span><button class="black" data-note="F#5"></button></div>
+          <div class="white" data-note="G5"><span class="label">G</span><button class="black" data-note="G#5"></button></div>
+          <div class="white" data-note="A5"><span class="label">A</span><button class="black" data-note="A#5"></button></div>
+          <div class="white" data-note="B5"><span class="label">B</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CURIOSITÀ -->
+    <section class="section reveal">
+      <h2>Curiosità che stupiscono</h2>
+      <div class="grid col-4">
+        <div class="panel card">
+          <h3>88 tasti</h3>
+          <p>Lo standard moderno è 88 tasti (52 bianchi, 36 neri), dall’A0 al C8. Alcuni modelli estesi aggiungono note ultragravi o ultra-acute.</p>
+        </div>
+        <div class="panel card">
+          <h3>Ripetizione</h3>
+          <p>Il doppio scappamento consente ripetizioni velocissime senza dover tornare a fondo corsa col tasto.</p>
+        </div>
+        <div class="panel card">
+          <h3>Numero di corde</h3>
+          <p>Molti tasti medi alti montano tre corde all’unisono, per un suono ricco e un decadimento più omogeneo.</p>
+        </div>
+        <div class="panel card">
+          <h3>Energia “nascosta”</h3>
+          <p>La tensione totale delle corde può superare 18 tonnellate: senza telaio in ghisa lo strumento si deformerebbe.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- GLOSSARIO -->
+    <section class="section reveal">
+      <h2>Glossario minimo</h2>
+      <div class="grid col-3">
+        <div class="panel card">
+          <h3>Scappamento</h3>
+          <p>Il meccanismo che lascia rimbalzare il martelletto subito dopo l’impatto, evitando di “attaccarsi” alla corda.</p>
+        </div>
+        <div class="panel card">
+          <h3>Sustain</h3>
+          <p>Persistenza del suono dopo l’attacco. Aumenta con pedale destro e dipende da tavola/corde.</p>
+        </div>
+        <div class="panel card">
+          <h3>Temperamento equabile</h3>
+          <p>Divisione dell’ottava in 12 semitoni uguali: consente di suonare in tutte le tonalità con intervalli “compromessi”.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+      <div>© NoteStory • Progetto didattico sul pianoforte</div>
+      <div>Design minimale, zero framework: HTML + CSS + JS</div>
+    </div>
+  </footer>
+
+  <script>
+    // ========================================
+// NoteStory — Script JS completo e aggiornato
+// - Reveal on scroll
+// - Web Audio piano (click/touch + tastiera PC)
+// - Volume, Reverb, Sustain
+// - Accordi, progressione e arpeggio
+// - Metronomo con BPM
+// ========================================
+
+// -----------------------------
+// Reveal on scroll (animazioni)
+// -----------------------------
+(() => {
+  const revealEls = Array.from(document.querySelectorAll('.reveal'));
+  if (!('IntersectionObserver' in window)) {
+    revealEls.forEach(el => el.classList.add('show'));
+    return;
+  }
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('show');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+})();
+
+// -----------------------------
+// Audio setup (Web Audio API)
+// -----------------------------
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+let ctx, master, dryBus, convolver, revGain;
+let sustain = true;
+
+const active = new Map(); // nota -> { osc, gain, filter? }
+
+// Inizializza l'audio al primo input (richiesto dai browser)
+function ensureAudio() {
+  if (ctx) return;
+  ctx = new AudioCtx();
+
+  master = ctx.createGain();
+  master.gain.value = 0.75;
+  master.connect(ctx.destination);
+
+  dryBus = ctx.createGain();
+  dryBus.gain.value = 1;
+  dryBus.connect(master);
+
+  revGain = ctx.createGain();
+  revGain.gain.value = 0.22;
+  revGain.connect(master);
+
+  convolver = ctx.createConvolver();
+  convolver.buffer = createReverbBuffer(ctx, 1.4, 2.2);
+  convolver.connect(revGain);
+}
+
+// Semplice IR per riverbero (rumore esponenzialmente decadente)
+function createReverbBuffer(audioCtx, duration = 1.4, decay = 2.0) {
+  const rate = audioCtx.sampleRate;
+  const length = Math.max(1, Math.floor(rate * duration));
+  const buffer = audioCtx.createBuffer(2, length, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = buffer.getChannelData(ch);
+    for (let i = 0; i < length; i++) {
+      const t = i / length;
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - t, decay);
+    }
+  }
+  return buffer;
+}
+
+// Controlli di volume e reverb esposti alla UI
+function setVolume(v) { ensureAudio(); master.gain.value = v; }
+function setReverb(v) { ensureAudio(); revGain.gain.value = v; }
+
+// -----------------------------
+// Sintesi e tastiera virtuale
+// -----------------------------
+
+function noteToMidi(note) {
+  // note formato: C#4, D4, A5 ...
+  const p = note.match(/^([A-G])(#?)(\d)$/);
+  if (!p) return 60; // fallback C4
+  const map = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const semi = map[p[1]] + (p[2] ? 1 : 0);
+  const octave = parseInt(p[3], 10);
+  return 12 * (octave + 1) + semi;
+}
+function midiToFreq(m) {
+  return 440 * Math.pow(2, (m - 69) / 12);
+}
+
+function play(note) {
+  ensureAudio();
+  const id = typeof note === 'string' ? note : note.dataset.note;
+  if (!id || active.has(id)) return;
+
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  const filter = ctx.createBiquadFilter();
+
+  // Timbro semplice ma gradevole
+  osc.type = 'triangle';
+  osc.frequency.value = midiToFreq(noteToMidi(id));
+
+  filter.type = 'lowpass';
+  filter.frequency.value = 6200;
+  filter.Q.value = 0.9;
+
+  // Envelope tipo piano
+  const now = ctx.currentTime;
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(0.9, now + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0008, now + (sustain ? 3.1 : 1.1));
+
+  // Routing
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(dryBus);
+  gain.connect(convolver);
+
+  osc.start();
+
+  active.set(id, { osc, gain, filter });
+  markKey(id, true);
+}
+
+function stop(note) {
+  const id = typeof note === 'string' ? note : note.dataset.note;
+  const obj = active.get(id);
+  if (!obj || !ctx) return;
+
+  const now = ctx.currentTime;
+  obj.gain.gain.cancelScheduledValues(now);
+
+  if (sustain) {
+    // rilascio dolce
+    obj.gain.gain.setTargetAtTime(0.0001, now, 0.35);
+    setTimeout(() => cleanup(id), 850);
+  } else {
+    // rilascio rapido
+    obj.gain.gain.setTargetAtTime(0.0001, now, 0.12);
+    setTimeout(() => cleanup(id), 180);
+  }
+
+  markKey(id, false);
+}
+
+function cleanup(id) {
+  const obj = active.get(id);
+  if (!obj) return;
+  try { obj.osc.stop(); } catch (e) {}
+  try { obj.osc.disconnect(); obj.gain.disconnect(); obj.filter.disconnect(); } catch (e) {}
+  active.delete(id);
+}
+
+function markKey(id, on) {
+  const el = document.querySelector(`[data-note="${id}"]`);
+  if (el) el.classList.toggle('play', on);
+}
+
+// Collega eventi a tutti i tasti (bianchi e neri)
+function wireKeys(scope = document) {
+  scope.querySelectorAll('.keys [data-note]').forEach(k => {
+    // Evita doppia registrazione
+    if (k._wired) return;
+    k._wired = true;
+
+    k.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      play(k);
+    });
+    k.addEventListener('pointerup', () => stop(k));
+    k.addEventListener('pointerleave', () => stop(k));
+  });
+}
+wireKeys(document);
+
+// -----------------------------
+// Tastiera del PC
+// -----------------------------
+const keyMap = {
+  'a': 'C4', 'w': 'C#4', 's': 'D4', 'e': 'D#4', 'd': 'E4', 'f': 'F4',
+  't': 'F#4', 'g': 'G4', 'y': 'G#4', 'h': 'A4', 'u': 'A#4', 'j': 'B4', 'k': 'C5'
+};
+const downKeys = new Set();
+
+window.addEventListener('keydown', (e) => {
+  // Sblocca audio anche da tastiera
+  ensureAudio();
+  if (e.repeat) return;
+
+  if (e.code === 'Space') {
+    sustain = true; // sustain temporaneo
+    const cb = document.getElementById('sustain');
+    if (cb) cb.checked = true;
+    e.preventDefault();
+    return;
+  }
+
+  const n = keyMap[e.key.toLowerCase()];
+  if (n && !downKeys.has(n)) {
+    play(n);
+    downKeys.add(n);
+  }
+});
+
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'Space') {
+    // alla fine dello spazio, ripristina lo stato del checkbox (se presente)
+    const cb = document.getElementById('sustain');
+    sustain = cb ? cb.checked : sustain;
+    return;
+  }
+  const n = keyMap[e.key.toLowerCase()];
+  if (n) {
+    stop(n);
+    downKeys.delete(n);
+  }
+});
+
+// Sblocco sicuro su primo tap/click
+window.addEventListener('pointerdown', () => ensureAudio(), { once: true });
+// E su primo tasto premuto (fallback)
+window.addEventListener('keydown', () => ensureAudio(), { once: true });
+
+// -----------------------------
+// UI Controls (Volume/Reverb/Sustain)
+// -----------------------------
+const volEl = document.getElementById('vol');
+if (volEl) volEl.addEventListener('input', (e) => setVolume(parseFloat(e.target.value)));
+
+const revEl = document.getElementById('rev');
+if (revEl) revEl.addEventListener('input', (e) => setReverb(parseFloat(e.target.value)));
+
+const sustainEl = document.getElementById('sustain');
+if (sustainEl) sustainEl.addEventListener('change', (e) => sustain = !!e.target.checked);
+
+// -----------------------------
+// Accordi, progressioni, arpeggi
+// -----------------------------
+const chordNotes = {
+  'C': ['C4', 'E4', 'G4'],
+  'G': ['G4', 'B4', 'D5'],
+  'Am': ['A4', 'C5', 'E5'],
+  'F': ['F4', 'A4', 'C5']
+};
+
+function playChord(name) {
+  const notes = chordNotes[name] || [];
+  notes.forEach(n => play(n));
+}
+function stopChord(name) {
+  const notes = chordNotes[name] || [];
+  notes.forEach(n => stop(n));
+}
+
+function wait(ms) {
+  return new Promise(res => setTimeout(res, ms));
+}
+
+// Bottoni accordi (se presenti nel DOM)
+Array.from(document.querySelectorAll('button[data-chord]')).forEach(btn => {
+  if (btn._wired) return;
+  btn._wired = true;
+  btn.addEventListener('click', async () => {
+    const name = btn.dataset.chord;
+    playChord(name);
+    await wait(900);
+    stopChord(name);
+  });
+});
+
+// Progressione I–V–vi–IV (se presente)
+const playProgBtn = document.getElementById('playIVVIV');
+if (playProgBtn && !playProgBtn._wired) {
+  playProgBtn._wired = true;
+  playProgBtn.addEventListener('click', async () => {
+    ensureAudio();
+    const prog = ['C', 'G', 'Am', 'F'];
+    for (const c of prog) {
+      playChord(c);
+      await wait(900);
+      stopChord(c);
+      await wait(120);
+    }
+  });
+}
+
+// Arpeggio C (se presente)
+const arpBtn = document.getElementById('arpeggia');
+if (arpBtn && !arpBtn._wired) {
+  arpBtn._wired = true;
+  arpBtn.addEventListener('click', async () => {
+    ensureAudio();
+    const arp = ['C4', 'E4', 'G4', 'C5', 'G4', 'E4'];
+    for (const n of arp) {
+      play(n);
+      await wait(180);
+      stop(n);
+    }
+  });
+}
+
+// -----------------------------
+// Metronomo con BPM
+// -----------------------------
+let metroOsc, metroGain, metroTicking = false, metroInterval = null;
+
+function setupMetronome() {
+  ensureAudio();
+  if (metroOsc) return; // già pronto
+  metroOsc = ctx.createOscillator();
+  metroGain = ctx.createGain();
+  metroOsc.type = 'square';
+  metroOsc.frequency.value = 880;
+  metroGain.gain.value = 0;
+  metroOsc.connect(metroGain).connect(master);
+  metroOsc.start();
+}
+
+function tick() {
+  if (!ctx || !metroGain) return;
+  const now = ctx.currentTime;
+  metroGain.gain.cancelScheduledValues(now);
+  metroGain.gain.setValueAtTime(0.0001, now);
+  metroGain.gain.exponentialRampToValueAtTime(0.28, now + 0.005);
+  metroGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+}
+
+function startMetro(bpm) {
+  setupMetronome();
+  if (metroTicking) return;
+  metroTicking = true;
+  const interval = Math.max(40, Math.min(300, bpm)) || 96;
+  const ms = 60000 / interval;
+  tick();
+  metroInterval = setInterval(tick, ms);
+}
+
+function stopMetro() {
+  metroTicking = false;
+  if (metroInterval) {
+    clearInterval(metroInterval);
+    metroInterval = null;
+  }
+}
+
+// Hook UI metronomo (se presente)
+const bpmEl = document.getElementById('bpm');
+const toggleMetro = document.getElementById('toggleMetro');
+
+if (toggleMetro && !toggleMetro._wired) {
+  toggleMetro._wired = true;
+  toggleMetro.addEventListener('click', () => {
+    ensureAudio();
+    if (metroTicking) {
+      stopMetro();
+      toggleMetro.textContent = 'Start';
+    } else {
+      const bpm = bpmEl ? parseInt(bpmEl.value, 10) || 96 : 96;
+      startMetro(bpm);
+      toggleMetro.textContent = 'Stop';
+    }
+  });
+}
+
+if (bpmEl && !bpmEl._wired) {
+  bpmEl._wired = true;
+  bpmEl.addEventListener('input', () => {
+    if (metroTicking) {
+      stopMetro();
+      const bpm = parseInt(bpmEl.value, 10) || 96;
+      startMetro(bpm);
+    }
+  });
+}
+  </script>
+</body>
+</html>
